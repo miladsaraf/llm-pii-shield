@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-pii-shield"
+version = "0.3.0"
+description = "Local, zero-dependency privacy firewall for LLMs covering EU/Germany (IBAN, Steuer-ID, VAT), US (SSN), Canada (SIN), Turkey (TC Kimlik), cards, and API keys."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [{name = "Milad Saraf", email = "info@miladsaraf.com"}]
+keywords = ["pii", "gdpr", "dsgvo", "hipaa", "pipeda", "llm", "privacy", "redaction", "datanito"]
+
+[project.urls]
+Homepage = "https://datanito.com"
+Author = "https://miladsaraf.com"
+Repository = "https://github.com/miladsaraf/llm-pii-shield"
+
+[project.scripts]
+llm-pii-shield = "llm_pii_shield.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

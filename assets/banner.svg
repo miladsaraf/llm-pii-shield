@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="llm-pii-shield by Datanito">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0f17"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <pattern id="grid2" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.7" opacity="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="340" rx="16" fill="url(#bg2)"/>
+  <rect width="1200" height="340" rx="16" fill="url(#grid2)"/>
+  <rect x="64" y="56" width="196" height="28" rx="14" fill="#082f49" stroke="#38bdf8" stroke-width="1"/>
+  <circle cx="82" cy="70" r="4.5" fill="#38bdf8"/>
+  <text x="96" y="75" fill="#7dd3fc" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="600">DSGVO · GDPR · PRIVACY</text>
+  <text x="64" y="146" fill="#f8fafc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="54" font-weight="700" letter-spacing="-1">llm-pii-shield</text>
+  <text x="64" y="190" fill="#94a3b8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="22">Local, zero-dependency PII &amp; API-key firewall before prompts leave your server.</text>
+  <rect x="64" y="232" width="172" height="32" rx="6" fill="#1e293b"/>
+  <text x="80" y="253" fill="#e2e8f0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13">EU / DE · US · CA · TR</text>
+  <rect x="248" y="232" width="166" height="32" rx="6" fill="#1e293b"/>
+  <text x="264" y="253" fill="#e2e8f0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13">Checksum Validated</text>
+  <rect x="426" y="232" width="154" height="32" rx="6" fill="#1e293b"/>
+  <text x="442" y="253" fill="#e2e8f0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13">JSON &amp; Dict Safe</text>
+  <text x="1136" y="294" text-anchor="end" fill="#64748b" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="14" font-weight="600">DATANITO · MILAD SARAF</text>
+</svg>
