@@ -1,87 +1,71 @@
-<p align="center">
-  <img src="assets/banner.svg" alt="llm-pii-shield — Local DSGVO &amp; Global Privacy Firewall for LLMs" width="100%">
-</p>
+<p align="center"><img src="assets/banner.svg" alt="llm-pii-shield" width="100%"></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/python-3.9%2B-blue?style=flat-square" alt="Python 3.9+">
-  <img src="https://img.shields.io/badge/dependencies-zero-brightgreen?style=flat-square" alt="Zero Dependencies">
-  <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT License">
-  <img src="https://img.shields.io/badge/regions-EU%20%C2%B7%20DE%20%C2%B7%20US%20%C2%B7%20CA%20%C2%B7%20TR-0ea5e9?style=flat-square" alt="Regions">
-  <img src="https://img.shields.io/badge/stack-Datanito%20AI%20Guardrails-111827?style=flat-square" alt="Datanito AI Guardrails">
+  <a href="https://github.com/miladsaraf/llm-pii-shield/actions/workflows/ci.yml"><img src="https://github.com/miladsaraf/llm-pii-shield/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
+  <img src="https://img.shields.io/badge/python-3.9%2B-3776ab?style=flat-square" alt="Python">
+  <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT">
+  <img src="https://img.shields.io/badge/runtime%20dependencies-zero-brightgreen?style=flat-square" alt="Zero runtime dependencies">
+    <img src="https://img.shields.io/badge/stack-Datanito%20AI%20Guardrails-111827?style=flat-square" alt="Datanito AI Guardrails">
 </p>
 
-<p align="center">
-  <b>Local, zero-dependency privacy firewall that redacts PII and API keys before prompts leave your server — and restores real values locally.</b>
-</p>
+<p align="center"><b>Local, zero-dependency PII and API-key firewall for LLM prompts. Redact before the text leaves your server, restore the real values afterwards.</b></p>
 
----
+## Why
 
-## Why `llm-pii-shield`?
+Customer IBANs, tax IDs, emails and API keys should not be sent raw to an external model provider. Heavy NER stacks need hundreds of MB of models and still miss checksums. `llm-pii-shield` is a deterministic layer: regexes plus checksum validation, no model, no network, no dependencies. Typical prompts are processed in well under a millisecond (about 0.04 ms for a short string and about 0.8 ms for a 12,000-character text on a 2 vCPU container; measure on your own hardware).
 
-Teams adopting LLMs under **GDPR / DSGVO**, **BSI Zero Trust LLM guidelines**, **HIPAA**, or **PIPEDA** face a simple blocker: customer IBANs, tax IDs, emails, and API secrets cannot be sent raw to external model providers.
-
-Heavy NLP/NER stacks require hundreds of megabytes of models and still miss checksums. **`llm-pii-shield`** gives you a deterministic, sub-millisecond local layer with **zero external dependencies** and mathematical checksum validation (so random order IDs and build numbers are never mangled).
+<p align="center"><img src="assets/demo.svg" alt="Terminal demo with real output" width="760"></p>
 
 ```text
-Raw Input:   "Refund EUR 240 to DE89 3704 0044 0532 0130 00, Steuer-ID 86095742719, mail anna@firma.de"
-Sent to LLM: "Refund EUR 240 to <IBAN_1>, Steuer-ID <DE_STEUER_ID_1>, mail <EMAIL_1>"
-Restored:    "Confirmation sent to anna@firma.de for DE89 3704 0044 0532 0130 00."
+Raw:       "Refund EUR 240 to DE89 3704 0044 0532 0130 00, Steuer-ID 86095742719, mail anna@firma.de"
+To the LLM: "Refund EUR 240 to <IBAN_1>, Steuer-ID <DE_STEUER_ID_1>, mail <EMAIL_1>"
+Restored:  the model's reply, with the real values put back locally
 ```
 
-## Supported Identifiers & Checksums
+## What it detects
 
-| Region / Scope | Entity Tag | Validation Method |
-| :--- | :--- | :--- |
-| **EU & Germany** | `IBAN` | ISO 13616 Mod-97 checksum |
-| **Germany** | `DE_STEUER_ID` | Official 11-digit ISO 7064 Mod 11,10 check |
-| **Germany & EU** | `EU_VAT`, `DE_MOBILE` | Country VAT formats (`DE`, `AT`, `FR`, `NL`) & `015x/016x/017x` |
-| **United States** | `US_SSN`, `NA_PHONE` | SSA area/group/serial validation |
-| **Canada** | `CA_SIN`, `NA_PHONE` | 9-digit Luhn checksum & prefix rules |
-| **Turkey** | `TR_ID` | 11-digit TC Kimlik No checksum |
-| **Global & Secrets** | `EMAIL`, `CARD`, `IP`, `PHONE`, `API_KEY` | Luhn for cards; OpenAI (`sk-`), GitHub (`ghp_`), AWS (`AKIA`) keys |
+| Scope | Entity | Validation |
+| :-- | :-- | :-- |
+| EU / Germany | `IBAN` | ISO 13616 mod-97 |
+| Germany | `DE_STEUER_ID` | 11-digit check (ISO 7064 mod 11,10) |
+| Germany / EU | `EU_VAT`, `DE_MOBILE` | VAT formats (DE, AT, FR, NL), 015x/016x/017x |
+| Poland | `PL_PESEL` | 11-digit PESEL weighted mod-10 checksum |
+| France | `FR_NIR` | 13 digits + 2-digit INSEE key (mod 97) |
+| Spain | `ES_DNI` | 8 digits + control letter (mod 23) |
+| United States | `US_SSN`, `NA_PHONE` | SSA area/group/serial rules |
+| Canada | `CA_SIN` | Luhn + prefix rules |
+| Turkey | `TR_ID` | 11-digit TC Kimlik checksum |
+| Global | `EMAIL`, `CARD`, `IP`, `PHONE` | Luhn for cards |
+| Secrets | `API_KEY`, `JWT`, `PRIVATE_KEY` | OpenAI `sk-`, Stripe `sk_live_`/`rk_live_`, GitHub `ghp_`/`github_pat_`, AWS `AKIA`, Slack `xox*`, Google `AIza`, JWTs, PEM private-key headers |
 
-## Installation
+Version strings such as `v10.2.3.4` are not treated as IP addresses, and placeholders already present in your input never collide with generated ones.
 
-### Option 1 — Install directly from GitHub
+## Install
+
 ```bash
 pip install git+https://github.com/miladsaraf/llm-pii-shield.git
 ```
 
-### Option 2 — Clone for local development & testing
-```bash
-git clone https://github.com/miladsaraf/llm-pii-shield.git
-cd llm-pii-shield
-pip install -e . pytest
-pytest -q
-```
+## Quickstart
 
-## Quickstart (Python)
-
-### 1. Region Presets (`DE`, `EU`, `NA`, `TR`, `ALL`)
 ```python
 from llm_pii_shield import Shield
 
-shield = Shield.for_region("DE")
-safe_prompt, mapping = shield.redact(
-    "Customer: anna@firma.de | IBAN: DE89 3704 0044 0532 0130 00 | Steuer-ID: 86095742719"
-)
-
-llm_reply = call_your_llm(safe_prompt)
-final_reply = Shield.restore(llm_reply, mapping)
+shield = Shield.for_region("DE")          # DE, EU, NA, TR or ALL
+safe, mapping = shield.redact("Customer anna@firma.de, IBAN DE89 3704 0044 0532 0130 00")
+reply = call_your_llm(safe)
+print(Shield.restore(reply, mapping))
 ```
 
-### 2. Nested JSON / CRM / LangGraph Payloads (Collision-Free)
-Counters are shared across the entire nested structure so two different emails become `<EMAIL_1>` and `<EMAIL_2>`, while repeated values keep the same token:
+Nested JSON and CRM payloads share counters across the whole structure:
+
 ```python
-payload = {
-    "customer": {"email": "anna@firma.de", "iban": "DE89 3704 0044 0532 0130 00"},
-    "cc": ["max@firma.de", "anna@firma.de"],
-}
-safe_payload, mapping = shield.redact_dict(payload)
-restored_payload = Shield.restore_dict(safe_payload, mapping)
+safe_payload, mapping = shield.redact_dict({"customer": {"email": "anna@firma.de"}, "cc": ["max@firma.de", "anna@firma.de"]})
+restored = Shield.restore_dict(safe_payload, mapping)
 ```
 
-### 3. One-Line Decorator
+Decorator form:
+
 ```python
 from llm_pii_shield import shield_call
 
@@ -90,33 +74,39 @@ def ask_model(prompt: str) -> str:
     return external_llm_api(prompt)
 ```
 
-## CLI & Local Privacy Playground
+## CLI
 
 ```bash
-# Redact text or JSON from file / stdin
-llm-pii-shield redact prompt.txt --json
-
-# Fail CI or Git pre-commit if PII or API keys are detected (exit code 1)
-llm-pii-shield check prompt.txt
-
-# Launch the local browser playground (zero dependencies)
-llm-pii-shield serve --port 8766
+llm-pii-shield redact prompt.txt --json                  # redact a file or stdin
+llm-pii-shield redact prompt.txt --region EU --json      # scope to a region preset (DE, EU, NA, TR, ALL)
+llm-pii-shield check prompt.txt                          # exit 1 if PII or keys found (CI, pre-commit)
+llm-pii-shield serve --port 8766                         # local browser playground
 ```
 
-## Scope & Limitations
-- Detects **structured identifiers and secrets** deterministically. It does not detect free-text person names or street addresses out of the box; pass a custom NER detector via `Shield(extra=...)` when needed.
-- Technical safeguard supporting privacy engineering; not legal advice or a formal compliance certification.
+The playground only answers requests addressed to localhost and caps request bodies at 1 MB.
 
-## Part of Datanito AI Guardrails
-<p align="center">
-  <img src="assets/flow.svg" alt="Datanito AI Guardrails 3-layer architecture" width="100%">
-</p>
+## Limits
 
-| Layer | Repository | Purpose |
-| :--- | :--- | :--- |
-| **1 · Privacy** | [`llm-pii-shield`](https://github.com/miladsaraf/llm-pii-shield) | Local PII & API-key redaction (EU/DE, US, CA, TR) |
-| **2 · Grounding** | [`rag-eval-gate`](https://github.com/miladsaraf/rag-eval-gate) | RAG citation verification, numeric hallucination & injection gate |
-| **3 · Oversight** | [`agent-approval`](https://github.com/miladsaraf/agent-approval) | Fail-closed human sign-off, emergency halt & SHA-256 audit log |
+- Finds **structured identifiers and secrets**. It does not find free-text names or street addresses; plug in your own detector with `Shield(extra=...)`.
+- Regex plus checksum detection has false positives and false negatives. Test it on your own data before relying on it.
+- Restoration mappings contain the original sensitive values. Keep them in memory or protect them like the source data; never send them to the model or write them to ordinary logs.
+- Restore only the response associated with the redacted prompt. If a response invents a known placeholder, restoration inserts that placeholder's original value; restored text is not proof of authorization or intent.
+- This is a technical safeguard for privacy engineering. It is not legal advice and not a compliance certification (GDPR, HIPAA or otherwise).
 
-## License & Author
-MIT License — Copyright (c) 2026 [Milad Saraf](https://miladsaraf.com) · [Datanito](https://datanito.com).
+## Part of Datanito
+
+<p align="center"><img src="assets/flow.svg" alt="Datanito AI Guardrails" width="100%"></p>
+
+| Layer | Repository | What it does |
+| :-- | :-- | :-- |
+| 1 · Privacy | [`llm-pii-shield`](https://github.com/miladsaraf/llm-pii-shield) | Redacts PII and API keys before text leaves your server |
+| 2 · Grounding | [`rag-eval-gate`](https://github.com/miladsaraf/rag-eval-gate) | Checks RAG answers for citations, numbers and injected instructions |
+| 3 · Oversight | [`agent-approval`](https://github.com/miladsaraf/agent-approval) | Human sign-off for agent tool calls, with a tamper-evident log |
+| Companion | [`pqc-cbom-scan`](https://github.com/miladsaraf/pqc-cbom-scan) | Finds quantum-vulnerable cryptography, exports a CBOM |
+| Companion | [`llm-edge-runtime`](https://github.com/miladsaraf/llm-edge-runtime) | Local OpenAI-compatible gateway with prompt cache and memory |
+| Preview | [`Datanito-OSS-models`](https://github.com/miladsaraf/Datanito-OSS-models) | Data pipeline for the planned Datanito-OSS-1-2B model |
+
+## License
+
+MIT. Copyright (c) 2026 [Milad Saraf](https://miladsaraf.com), [Datanito](https://datanito.com). See [LICENSE](LICENSE).
+Questions and security reports: info@miladsaraf.com (see [SECURITY.md](SECURITY.md)).

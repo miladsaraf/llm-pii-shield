@@ -1,25 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="llm-pii-shield by Datanito">
-  <defs>
-    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0b0f17"/>
-      <stop offset="100%" stop-color="#0f172a"/>
-    </linearGradient>
-    <pattern id="grid2" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.7" opacity="0.5"/>
-    </pattern>
-  </defs>
-  <rect width="1200" height="340" rx="16" fill="url(#bg2)"/>
-  <rect width="1200" height="340" rx="16" fill="url(#grid2)"/>
-  <rect x="64" y="56" width="196" height="28" rx="14" fill="#082f49" stroke="#38bdf8" stroke-width="1"/>
-  <circle cx="82" cy="70" r="4.5" fill="#38bdf8"/>
-  <text x="96" y="75" fill="#7dd3fc" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="600">DSGVO · GDPR · PRIVACY</text>
-  <text x="64" y="146" fill="#f8fafc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="54" font-weight="700" letter-spacing="-1">llm-pii-shield</text>
-  <text x="64" y="190" fill="#94a3b8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="22">Local, zero-dependency PII &amp; API-key firewall before prompts leave your server.</text>
-  <rect x="64" y="232" width="172" height="32" rx="6" fill="#1e293b"/>
-  <text x="80" y="253" fill="#e2e8f0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13">EU / DE · US · CA · TR</text>
-  <rect x="248" y="232" width="166" height="32" rx="6" fill="#1e293b"/>
-  <text x="264" y="253" fill="#e2e8f0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13">Checksum Validated</text>
-  <rect x="426" y="232" width="154" height="32" rx="6" fill="#1e293b"/>
-  <text x="442" y="253" fill="#e2e8f0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13">JSON &amp; Dict Safe</text>
-  <text x="1136" y="294" text-anchor="end" fill="#64748b" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif" font-size="14" font-weight="600">DATANITO · MILAD SARAF</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="llm-pii-shield by Datanito: Local PII &amp; API-key firewall for LLM prompts."><defs>
+<linearGradient id="bgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0f17"/><stop offset="1" stop-color="#111827"/></linearGradient>
+<pattern id="gridb" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1e293b" stroke-width="0.7" opacity=".55"/></pattern>
+<radialGradient id="glowb" cx="0.85" cy="0.1" r="0.7"><stop offset="0" stop-color="#38bdf8" stop-opacity=".22"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+</defs><rect width="1200" height="340" rx="16" fill="url(#bgb)"/><rect width="1200" height="340" rx="16" fill="url(#gridb)"/><rect width="1200" height="340" rx="16" fill="url(#glowb)"/><rect x="64" y="52" width="203" height="28" rx="14" fill="#082f49" stroke="#38bdf8" stroke-width="1"/><circle cx="82" cy="66" r="4.5" fill="#38bdf8"/><text x="96" y="71" fill="#7dd3fc" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="12" font-weight="600">PRIVACY · GDPR · DSGVO</text><text x="64" y="146" fill="#f8fafc" font-family="Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="54" font-weight="700" letter-spacing="-1">llm-pii-shield</text><text x="64" y="188" fill="#94a3b8" font-family="Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="22">Local PII &amp; API-key firewall for LLM prompts.</text><text x="64" y="218" fill="#64748b" font-family="Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="17">Redacts before text leaves your server. Restores locally.</text><rect x="64" y="252" width="200" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/><text x="78" y="273" fill="#e2e8f0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="13">EU · DE · US · CA · TR</text><rect x="276" y="252" width="169" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/><text x="290" y="273" fill="#e2e8f0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="13">Checksum-validated</text><rect x="457" y="252" width="153" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/><text x="471" y="273" fill="#e2e8f0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="13">JSON &amp; dict safe</text><rect x="622" y="252" width="161" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/><text x="636" y="273" fill="#e2e8f0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="13">Zero dependencies</text><g transform="translate(980,60) scale(1.45)" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M60 8 L104 26 V58 C104 86 84 104 60 114 C36 104 16 86 16 58 V26 Z"/><path d="M38 46 H82" opacity=".55"/><rect x="38" y="60" width="44" height="12" rx="3" fill="#38bdf8" stroke="none"/><path d="M38 84 H66" opacity=".55"/></g><text x="64" y="316" fill="#64748b" font-family="Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" letter-spacing="1.5">DATANITO · LAYER 1 · PRIVACY</text><text x="1136" y="316" text-anchor="end" fill="#475569" font-family="Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="600">MIT · by Milad Saraf</text></svg>

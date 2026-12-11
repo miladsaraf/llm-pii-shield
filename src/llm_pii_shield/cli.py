@@ -4,6 +4,7 @@ import argparse
 import json
 import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from typing import Optional
 from .shield import Shield
 
 
@@ -77,7 +78,7 @@ run();
 </html>"""
 
 
-def _read_input(path: str | None) -> str:
+def _read_input(path: Optional[str]) -> str:
     if not path or path == "-":
         return sys.stdin.read()
     with open(path, "r", encoding="utf-8") as f:
@@ -86,27 +87,73 @@ def _read_input(path: str | None) -> str:
 
 def _serve(port: int) -> None:
     sh = Shield()
+    allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
 
     class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.end_headers()
-            self.wfile.write(_PLAYGROUND_HTML.encode("utf-8"))
-
-        def do_POST(self):
-            if self.path != "/api/redact":
-                self.send_response(404)
-                self.end_headers()
-                return
-            length = int(self.headers.get("Content-Length", 0))
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
-            redacted, mapping = sh.redact(payload.get("text", ""))
-            body = json.dumps({"redacted": redacted, "mapping": mapping}, ensure_ascii=False).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
+        def _respond(self, status: int, body: bytes, content_type: str) -> None:
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'none'")
             self.end_headers()
             self.wfile.write(body)
+
+        def _error(self, status: int, message: str) -> None:
+            body = json.dumps({"error": message}).encode("utf-8")
+            self._respond(status, body, "application/json; charset=utf-8")
+
+        def _local_only(self) -> bool:
+            if self.headers.get("Host", "").lower() not in allowed_hosts:
+                self._error(403, "Forbidden host")
+                return False
+            origin = self.headers.get("Origin")
+            if origin and origin.split("://", 1)[-1].lower() not in allowed_hosts:
+                self._error(403, "Cross-origin requests are not allowed")
+                return False
+            return True
+
+        def do_GET(self):
+            if not self._local_only():
+                return
+            if self.path != "/":
+                self._error(404, "Not found")
+                return
+            self._respond(200, _PLAYGROUND_HTML.encode("utf-8"), "text/html; charset=utf-8")
+
+        def do_POST(self):
+            if not self._local_only():
+                return
+            if self.path != "/api/redact":
+                self._error(404, "Not found")
+                return
+            if self.headers.get_content_type() != "application/json":
+                self._error(415, "Expected application/json")
+                return
+            try:
+                length = int(self.headers.get("Content-Length", ""))
+            except ValueError:
+                self._error(400, "Invalid Content-Length")
+                return
+            if length < 0:
+                self._error(400, "Invalid Content-Length")
+                return
+            if length > 1_000_000:
+                self.close_connection = True
+                self._error(413, "Request body exceeds 1 MB")
+                return
+            try:
+                payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            except (ValueError, UnicodeDecodeError):
+                self._error(400, "Invalid JSON")
+                return
+            if not isinstance(payload, dict) or not isinstance(payload.get("text"), str):
+                self._error(400, "Expected a JSON object with a string 'text' field")
+                return
+            redacted, mapping = sh.redact(payload["text"])
+            body = json.dumps({"redacted": redacted, "mapping": mapping}, ensure_ascii=False).encode("utf-8")
+            self._respond(200, body, "application/json; charset=utf-8")
 
         def log_message(self, *args):
             pass
@@ -122,38 +169,54 @@ def main(argv=None) -> int:
     p_red = sub.add_parser("redact", help="Redact PII from a file or stdin")
     p_red.add_argument("file", nargs="?", default="-")
     p_red.add_argument("--json", action="store_true", help="Output JSON with redacted text and mapping")
-    p_red.add_argument("--kinds", default="", help="Comma-separated entity kinds")
+    p_red.add_argument("--kinds", default="", help="Comma-separated entity kinds (overrides --region)")
+    p_red.add_argument("--region", default="ALL", help="Region preset: DE, EU, NA, TR or ALL (default: ALL)")
 
     p_chk = sub.add_parser("check", help="Exit with code 1 if PII or API keys are detected (for CI / pre-commit)")
     p_chk.add_argument("file", nargs="?", default="-")
+    p_chk.add_argument("--region", default="ALL", help="Region preset: DE, EU, NA, TR or ALL (default: ALL)")
+    p_chk.add_argument("--kinds", default="", help="Comma-separated entity kinds (overrides --region)")
 
     p_srv = sub.add_parser("serve", help="Run local web playground")
     p_srv.add_argument("--port", type=int, default=8766)
 
-    args = parser.parse_args(argv)
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    commands = {"redact", "check", "serve"}
+    if arguments and arguments[0] not in commands and not arguments[0].startswith("-"):
+        arguments.insert(0, "redact")  # Backward-compatible: llm-pii-shield [file]
+    args = parser.parse_args(arguments)
     if args.cmd == "serve":
+        if not 1 <= args.port <= 65535:
+            parser.error("--port must be between 1 and 65535")
         _serve(args.port)
         return 0
+    if args.cmd in {"check", "redact"}:
+        try:
+            text = _read_input(args.file)
+        except (OSError, UnicodeError) as exc:
+            parser.exit(1, f"llm-pii-shield: error: {exc}\n")
+    def _make_shield():
+        try:
+            if args.kinds:
+                return Shield(kinds=[k.strip() for k in args.kinds.split(",") if k.strip()])
+            return Shield.for_region(args.region)
+        except ValueError as exc:
+            parser.error(str(exc))
+
     if args.cmd == "check":
-        matches = Shield().find(_read_input(args.file))
+        matches = _make_shield().find(text)
         if matches:
             print(f"Found {len(matches)} sensitive item(s): " + ", ".join(sorted({m.kind for m in matches})), file=sys.stderr)
             return 1
         return 0
     if args.cmd == "redact":
-        kinds = [k.strip() for k in args.kinds.split(",") if k.strip()] or None
-        out, mp = Shield(kinds=kinds).redact(_read_input(args.file))
+        shield = _make_shield()
+        out, mp = shield.redact(text)
         if args.json:
             print(json.dumps({"redacted": out, "mapping": mp}, indent=2, ensure_ascii=False))
         else:
-            print(out)
+            sys.stdout.write(out)
             print(f"[{len(mp)} item(s) redacted]", file=sys.stderr)
-        return 0
-    # Backward-compatible fallback: `llm-pii-shield [file]`
-    if len(sys.argv) > 1 and sys.argv[1] not in ("-h", "--help"):
-        out, mp = Shield().redact(_read_input(sys.argv[1]))
-        print(out)
-        print(f"[{len(mp)} item(s) redacted]", file=sys.stderr)
         return 0
     parser.print_help()
     return 2

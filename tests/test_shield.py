@@ -1,3 +1,5 @@
+import pytest
+
 from llm_pii_shield import Shield, shield_call, Match
 from llm_pii_shield.validators import iban_ok, luhn, tr_id_ok
 
@@ -93,3 +95,91 @@ def test_nested_dict_no_placeholder_collision():
     assert red["secondary"] == "<EMAIL_2>"
     assert red["repeat"] == "<EMAIL_1>"
     assert Shield.restore_dict(red, mp) == payload
+
+
+def test_literal_placeholders_survive_roundtrip():
+    text = "Literal <EMAIL_1>; real anna@firma.de; other max@firma.de"
+    redacted, mapping = Shield().redact(text)
+    assert redacted == "Literal <EMAIL_1>; real <EMAIL_2>; other <EMAIL_3>"
+    assert Shield.restore(redacted, mapping) == text
+
+
+def test_dict_placeholders_are_reserved_across_all_values():
+    payload = {"literal": "<EMAIL_1>", "customer": "anna@firma.de"}
+    redacted, mapping = Shield().redact_dict(payload)
+    assert redacted == {"literal": "<EMAIL_1>", "customer": "<EMAIL_2>"}
+    assert Shield.restore_dict(redacted, mapping) == payload
+
+
+def test_restore_does_not_recursively_replace_mapping_values():
+    mapping = {"<ONE>": "<TWO>", "<TWO>": "sensitive"}
+    assert Shield.restore("<ONE>", mapping) == "<TWO>"
+
+
+def test_kinds_validation_and_empty_selection():
+    with pytest.raises(ValueError, match="Unknown entity kind"):
+        Shield(kinds=["EMAL"])
+    shield = Shield(kinds=[])
+    assert shield.redact("anna@firma.de") == ("anna@firma.de", {})
+
+
+def test_luhn_rejects_empty_and_non_ascii_digits():
+    assert not luhn("")
+    assert not luhn("not-a-number")
+    assert not luhn("١٢٣٤")
+
+
+def test_existing_placeholder_in_input_is_never_clobbered():
+    sh = Shield()
+    text = "Ticket says <EMAIL_1> was masked earlier; new contact a@b.de"
+    red, mp = sh.redact(text)
+    assert "<EMAIL_1>" in red and mp.get("<EMAIL_2>") == "a@b.de" and "<EMAIL_1>" not in mp
+    assert sh.restore(red, mp) == text
+
+
+def test_version_numbers_are_not_ip_addresses():
+    sh = Shield()
+    assert sh.redact("Upgrade to version 1.2.3.4 or v2.0.1.9")[0] == "Upgrade to version 1.2.3.4 or v2.0.1.9"
+    assert "<IP_1>" in sh.redact("Server at 10.0.0.12 is down")[0]
+
+
+def test_dict_payload_respects_existing_placeholders():
+    sh = Shield()
+    red, mp = sh.redact_dict({"a": "keep <EMAIL_1>", "b": "x@y.de"})
+    assert red["a"] == "keep <EMAIL_1>" and red["b"] == "<EMAIL_2>"
+    assert Shield.restore_dict(red, mp) == {"a": "keep <EMAIL_1>", "b": "x@y.de"}
+
+
+def test_jwt_private_key_and_extended_api_keys():
+    sh = Shield()
+    jwt = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJVadQssw5c"
+    text = (
+        f"token {jwt}\n"
+        "-----BEGIN RSA PRIVATE KEY-----\n"
+        # built dynamically so no real-looking live key literal sits in the repo (push protection)
+        "stripe " + "sk_" + "live_" + "A" * 24 + ", slack xoxb-111111111111-aaaaaaaaaaaa, google AIza" + "A" * 35
+    )
+    red, mp = sh.redact(text)
+    assert "<JWT_1>" in red and "<PRIVATE_KEY_1>" in red and "<API_KEY_3>" in red
+    assert jwt not in red and "sk_live_" not in red and "xoxb-" not in red and "AIza" not in red
+    assert sh.restore(red, mp) == text
+
+
+def test_list_kinds_and_regions():
+    assert "PL_PESEL" in Shield.list_kinds() and "JWT" in Shield.list_kinds()
+    assert set(Shield.list_regions()) == {"DE", "EU", "NA", "TR", "ALL"}
+
+
+def test_eu_national_ids_pesel_nir_dni():
+    from llm_pii_shield.validators import es_dni_ok, fr_nir_ok, pl_pesel_ok
+    assert pl_pesel_ok("44051401359") and not pl_pesel_ok("44051401358")
+    assert fr_nir_ok("180057512345627") and not fr_nir_ok("180057512345628")
+    assert es_dni_ok("12345678Z") and not es_dni_ok("12345678A")
+    sh = Shield.for_region("EU")
+    text = "PESEL 44051401359, NIR 180057512345627, DNI 12345678Z, fake 12345678A"
+    red, mp = sh.redact(text)
+    assert "<PL_PESEL_1>" in red and "<FR_NIR_1>" in red and "<ES_DNI_1>" in red
+    assert "12345678A" in red  # invalid checksum left untouched
+    assert sh.restore(red, mp) == text
+    # DE region must not flag foreign IDs
+    assert Shield.for_region("DE").redact("PESEL 44051401359")[1] == {}
