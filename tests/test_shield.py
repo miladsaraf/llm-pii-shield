@@ -156,13 +156,23 @@ def test_jwt_private_key_and_extended_api_keys():
     text = (
         f"token {jwt}\n"
         "-----BEGIN RSA PRIVATE KEY-----\n"
+        "ZmFrZS1ieXRlcy1ub3QtYS1yZWFsLWtleQ==\n"
+        "-----END RSA PRIVATE KEY-----\n"
         # built dynamically so no real-looking live key literal sits in the repo (push protection)
         "stripe " + "sk_" + "live_" + "A" * 24 + ", slack xoxb-111111111111-aaaaaaaaaaaa, google AIza" + "A" * 35
     )
     red, mp = sh.redact(text)
     assert "<JWT_1>" in red and "<PRIVATE_KEY_1>" in red and "<API_KEY_3>" in red
     assert jwt not in red and "sk_live_" not in red and "xoxb-" not in red and "AIza" not in red
+    assert "ZmFrZS1ieXRlcy1ub3QtYS1yZWFsLWtleQ==" not in red
     assert sh.restore(red, mp) == text
+
+
+def test_unterminated_private_key_redacts_to_end_of_input():
+    text = "-----BEGIN PRIVATE KEY-----\nsensitive-key-material"
+    redacted, mapping = Shield().redact(text)
+    assert redacted == "<PRIVATE_KEY_1>"
+    assert Shield.restore(redacted, mapping) == text
 
 
 def test_list_kinds_and_regions():

@@ -2,7 +2,7 @@
 
 ## 0.5.0
 - New EU identifiers with checksum validation: `PL_PESEL` (Poland, weighted mod-10), `FR_NIR` (France INSEE, mod-97 key), `ES_DNI` (Spain, mod-23 control letter). Included in the `EU` and `ALL` regions.
-- New secret kinds: `JWT`, `PRIVATE_KEY` (PEM headers), and more `API_KEY` shapes (Stripe live keys, Slack `xox*`, Google `AIza`). All regions include secrets.
+- New secret kinds: `JWT`, `PRIVATE_KEY` (complete PEM blocks, with fail-safe redaction of unterminated blocks), and more `API_KEY` shapes (Stripe live keys, Slack `xox*`, Google `AIza`). All regions include secrets.
 - CLI: `--region DE|EU|NA|TR|ALL` on `redact` and `check` (overridable with `--kinds`); `Shield.list_kinds()` / `Shield.list_regions()` for discoverability.
 - Validators now reject non-ASCII digits everywhere (e.g. Arabic-Indic digits no longer pass Luhn or ID checks).
 - Packaging: ships a `py.typed` marker.

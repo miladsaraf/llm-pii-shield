@@ -7,3 +7,13 @@ build/
 .venv/
 *.jsonl
 approvals/
+venv/
+.tox/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.DS_Store
+.env
+.env.*
+!.env.example

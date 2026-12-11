@@ -36,7 +36,7 @@ Restored:  the model's reply, with the real values put back locally
 | Canada | `CA_SIN` | Luhn + prefix rules |
 | Turkey | `TR_ID` | 11-digit TC Kimlik checksum |
 | Global | `EMAIL`, `CARD`, `IP`, `PHONE` | Luhn for cards |
-| Secrets | `API_KEY`, `JWT`, `PRIVATE_KEY` | OpenAI `sk-`, Stripe `sk_live_`/`rk_live_`, GitHub `ghp_`/`github_pat_`, AWS `AKIA`, Slack `xox*`, Google `AIza`, JWTs, PEM private-key headers |
+| Secrets | `API_KEY`, `JWT`, `PRIVATE_KEY` | OpenAI `sk-`, Stripe `sk_live_`/`rk_live_`, GitHub `ghp_`/`github_pat_`, AWS `AKIA`, Slack `xox*`, Google `AIza`, JWTs, complete PEM private-key blocks |
 
 Version strings such as `v10.2.3.4` are not treated as IP addresses, and placeholders already present in your input never collide with generated ones.
 
