@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+title: llm-pii-shield
+message: "If you use this software, please cite it as below."
+authors:
+  - family-names: Saraf
+    given-names: Milad
+    affiliation: Datanito
+abstract: "Local, zero-dependency PII and API-key firewall for LLM prompts, with checksum-validated detection for EU/US/Canada/Turkey identifiers and secrets."
+version: 0.5.0
+date-released: 2026-12-11
+url: "https://github.com/miladsaraf/llm-pii-shield"
+repository-code: "https://github.com/miladsaraf/llm-pii-shield"
+license: MIT
+keywords: ["pii", "gdpr", "dsgvo", "privacy", "llm", "redaction", "guardrails"]
