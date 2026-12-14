@@ -11,7 +11,7 @@
 
 <p align="center"><b>Deutsch:</b> <a href="docs/de/README.md">Kurzbeschreibung (Deutsch)</a></p>
 
-<p align="center"><b>Zero-dependency PII &amp; secret firewall for LLM prompts. Redact before the text leaves your server, restore the real values afterwards.</b></p>
+<p align="center"><b>Zero-dependency PII &amp; secret firewall for LLM prompts. Redact before the text leaves your server, restore the real values afterwards. Built for EU GDPR/DSGVO, US (CCPA/HIPAA), and global enterprise privacy requirements.</b></p>
 
 ## Why
 
