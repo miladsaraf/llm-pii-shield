@@ -1,14 +1,15 @@
-<p align="center"><img src="assets/banner.svg" alt="llm-pii-shield" width="100%"></p>
+<p align="center"><img src="assets/banner.jpg" alt="llm-pii-shield by Datanito — zero-dependency PII & secret redaction" width="100%"></p>
 
 <p align="center">
   <a href="https://github.com/miladsaraf/llm-pii-shield/actions/workflows/ci.yml"><img src="https://github.com/miladsaraf/llm-pii-shield/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
+  <img src="https://img.shields.io/badge/version-0.5.0-2563eb?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/python-3.9%2B-3776ab?style=flat-square" alt="Python">
   <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT">
   <img src="https://img.shields.io/badge/runtime%20dependencies-zero-brightgreen?style=flat-square" alt="Zero runtime dependencies">
-    <img src="https://img.shields.io/badge/stack-Datanito%20AI%20Guardrails-111827?style=flat-square" alt="Datanito AI Guardrails">
+  <img src="https://img.shields.io/badge/stack-Datanito%20AI%20Guardrails-111827?style=flat-square" alt="Datanito AI Guardrails">
 </p>
 
-<p align="center"><b>Local, zero-dependency PII and API-key firewall for LLM prompts. Redact before the text leaves your server, restore the real values afterwards.</b></p>
+<p align="center"><b>Zero-dependency PII &amp; secret firewall for LLM prompts. Redact before the text leaves your server, restore the real values afterwards.</b></p>
 
 ## Why
 
@@ -103,8 +104,8 @@ The playground only answers requests addressed to localhost and caps request bod
 | 2 · Grounding | [`rag-eval-gate`](https://github.com/miladsaraf/rag-eval-gate) | Checks RAG answers for citations, numbers and injected instructions |
 | 3 · Oversight | [`agent-approval`](https://github.com/miladsaraf/agent-approval) | Human sign-off for agent tool calls, with a tamper-evident log |
 | Companion | [`pqc-cbom-scan`](https://github.com/miladsaraf/pqc-cbom-scan) | Finds quantum-vulnerable cryptography, exports a CBOM |
-| Companion | [`llm-edge-runtime`](https://github.com/miladsaraf/llm-edge-runtime) | Local OpenAI-compatible gateway with prompt cache and memory |
-| Preview | [`Datanito-OSS-models`](https://github.com/miladsaraf/Datanito-OSS-models) | Data pipeline for the planned Datanito-OSS-1-2B model |
+| Companion | [`llm-edge-runtime`](https://github.com/miladsaraf/llm-edge-runtime) | Private local AI workstation — memory, vision, web search, and sandboxed agent tools |
+| Preview | [`Datanito-OSS-models`](https://github.com/miladsaraf/Datanito-OSS-models) | Data pipeline for the planned Datanito-OSS-1-1.5B model |
 
 ## License
 
