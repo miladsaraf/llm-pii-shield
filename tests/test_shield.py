@@ -193,3 +193,37 @@ def test_eu_national_ids_pesel_nir_dni():
     assert sh.restore(red, mp) == text
     # DE region must not flag foreign IDs
     assert Shield.for_region("DE").redact("PESEL 44051401359")[1] == {}
+def test_zero_width_obfuscated_identifiers_redacted_and_restored():
+    shield = Shield()
+    cases = [
+        "john\u200b.doe@example.com",
+        "jo\u200bhn@example.com",
+        "123\u200b-45-6789",
+        "DE89\u200b370400440532013000",
+        "4111\u200b1111-1111-1111",
+        "+1\u200b202-555-0173",
+    ]
+    for text in cases:
+        redacted, mapping = shield.redact(text)
+        assert redacted != text, text
+        assert "\u200b" not in redacted, (text, redacted)
+        assert Shield.restore(redacted, mapping) == text
+
+
+def test_unicode_fullwidth_and_digit_forms_redacted():
+    shield = Shield()
+    for text in ["john\uff20example.com", "\u0661\u0662\u0663-\u0664\u0665-\u0666\u0667\u0668\u0669"]:
+        redacted, mapping = shield.redact(text)
+        assert redacted != text, text
+        assert Shield.restore(redacted, mapping) == text
+
+
+def test_long_digit_run_redacts_quickly():
+    # Regression: the EMAIL pattern used to backtrack quadratically on long
+    # alnum runs without '@' (~8s for 100k digits).
+    import time
+
+    shield = Shield()
+    start = time.perf_counter()
+    shield.redact("1" * 100_000)
+    assert time.perf_counter() - start < 1.0
