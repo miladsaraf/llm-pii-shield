@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/stack-Datanito%20AI%20Guardrails-111827?style=flat-square" alt="Datanito AI Guardrails">
 </p>
 
-<p align="center"><b>Deutsch:</b> <a href="docs/de/README.md">Kurzbeschreibung (Deutsch)</a></p>
+<p align="center"><a href="README.md">English</a> | <a href="README.de.md">Deutsch</a></p>
 
 <p align="center"><b>Zero-dependency PII &amp; secret firewall for LLM prompts. Redact before the text leaves your server, restore the real values afterwards. Built for EU GDPR/DSGVO, US (CCPA/HIPAA), and global enterprise privacy requirements.</b></p>
 
