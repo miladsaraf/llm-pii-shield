@@ -107,7 +107,7 @@ The playground only answers requests addressed to localhost and caps request bod
 | 3 · Oversight | [`agent-approval`](https://github.com/miladsaraf/agent-approval) | Human sign-off for agent tool calls, with a tamper-evident log |
 | Companion | [`pqc-cbom-scan`](https://github.com/miladsaraf/pqc-cbom-scan) | Finds quantum-vulnerable cryptography, exports a CBOM |
 | Companion | [`llm-edge-runtime`](https://github.com/miladsaraf/llm-edge-runtime) | Private local AI workstation — memory, vision, web search, and sandboxed agent tools |
-| Preview | [`Datanito-OSS-models`](https://github.com/miladsaraf/Datanito-OSS-models) | Data pipeline for the planned Datanito-OSS-1-1.5B model |
+| Preview | [`Datanito-OSS-1-1.5B`](https://huggingface.co/datanito/Datanito-OSS-1-1.5B) | Data pipeline for the planned Datanito-OSS-1-1.5B model |
 
 ## License
 

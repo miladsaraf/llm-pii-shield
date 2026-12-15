@@ -31,7 +31,8 @@ dependencies = []
 test = ["pytest>=7.4"]
 
 [project.urls]
-Homepage = "https://datanito.com"
+Homepage = "https://github.com/miladsaraf/llm-pii-shield"
+Documentation = "https://github.com/miladsaraf/llm-pii-shield#readme"
 Author = "https://miladsaraf.com"
 Repository = "https://github.com/miladsaraf/llm-pii-shield"
 
