@@ -1,6 +1,7 @@
 from __future__ import annotations
 import functools
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 from .validators import (
@@ -32,7 +33,7 @@ _PATTERNS: List[Tuple[str, "re.Pattern[str]", Optional[Callable[[str], bool]]]] 
     ("API_KEY", re.compile(r"\b(?:sk-(?:proj-|live-)?[A-Za-z0-9_-]{20,}|(?:sk|rk)_live_[0-9A-Za-z]{16,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35})\b"), None),
     ("JWT", re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\b"), None),
     ("PRIVATE_KEY", re.compile(r"-----BEGIN ([A-Z0-9 ]*PRIVATE KEY)-----.*?(?:-----END \1-----|\Z)", re.DOTALL), None),
-    ("EMAIL", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), None),
+    ("EMAIL", re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), None),
     ("IBAN", re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?\b"), iban_ok),
     ("EU_VAT", re.compile(r"\b(?:DE\d{9}|ATU\d{8}|NL\d{9}B\d{2}|FR[A-HJ-NP-Z0-9]{2}\d{9})\b"), None),
     ("DE_STEUER_ID", re.compile(r"(?<!\d)\d{2}[ -]?\d{3}[ -]?\d{3}[ -]?\d{3}(?!\d)"), de_steuer_id_ok),
@@ -60,6 +61,38 @@ _REGION_KINDS = {
     "TR": _SECRETS + ("EMAIL", "IBAN", "TR_ID", "PHONE", "CARD", "IP"),
     "ALL": tuple(k for k, _, _ in _PATTERNS),
 }
+
+_ZERO_WIDTH = frozenset("\u200b\u200c\u200d\ufeff\u2060\u00ad")
+
+
+def _normalize_for_matching(text: str) -> Tuple[str, Optional[List[int]]]:
+    """Return a match-friendly copy of `text` plus an index map into the original.
+
+    Zero-width characters are dropped, Unicode decimal digits are folded to
+    ASCII, and the rest is NFKC-normalized (fullwidth forms become ASCII), so
+    obfuscated identifiers still match the ASCII patterns. The returned index
+    map translates offsets in the normalized copy back to the original text;
+    it is `None` when normalization changed nothing (fast path).
+    """
+    chars: List[str] = []
+    index_map: List[int] = []
+    for i, ch in enumerate(text):
+        if ch in _ZERO_WIDTH:
+            continue
+        if ch.isdecimal():
+            chars.append(str(unicodedata.decimal(ch)))
+            index_map.append(i)
+            continue
+        for nc in unicodedata.normalize("NFKC", ch):
+            if nc in _ZERO_WIDTH:
+                continue
+            chars.append(nc)
+            index_map.append(i)
+    cleaned = "".join(chars)
+    if cleaned == text:
+        return text, None
+    return cleaned, index_map
+
 
 class Shield:
     """Redact personal data & secrets with reversible placeholders like <EMAIL_1>.
@@ -90,15 +123,21 @@ class Shield:
 
     def find(self, text: str) -> List[Match]:
         found: List[Match] = []
+        clean, index_map = _normalize_for_matching(text)
         for kind, rx, check in _PATTERNS:
             if kind not in self.kinds:
                 continue
-            for m in rx.finditer(text):
+            for m in rx.finditer(clean):
                 if check is not None and not check(m.group()):
                     continue
-                if kind == "IP" and _VERSION_CONTEXT.search(text[max(0, m.start() - 12):m.start()]):
+                if kind == "IP" and _VERSION_CONTEXT.search(clean[max(0, m.start() - 12):m.start()]):
                     continue  # "version 1.2.3.4" is a version number, not an address
-                found.append(Match(kind, m.start(), m.end(), m.group()))
+                if index_map is None:
+                    found.append(Match(kind, m.start(), m.end(), m.group()))
+                else:
+                    start = index_map[m.start()]
+                    end = index_map[m.end() - 1] + 1
+                    found.append(Match(kind, start, end, text[start:end]))
         if self.extra:
             found.extend(self.extra(text))
         taken: List[Match] = []
