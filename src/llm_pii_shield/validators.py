@@ -1,5 +1,3 @@
-import re
-
 _ASCII_DIGITS = set("0123456789")
 
 

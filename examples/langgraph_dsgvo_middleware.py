@@ -5,7 +5,7 @@ from llm_pii_shield import Shield, shield_call
 @shield_call(Shield())
 def call_cloud_llm(prompt: str) -> str:
     # Simulated cloud LLM response referencing the redacted placeholders
-    return f"Processed safely. Confirmation sent to <EMAIL_1> for IBAN <IBAN_1>."
+    return "Processed safely. Confirmation sent to <EMAIL_1> for IBAN <IBAN_1>."
 
 
 if __name__ == "__main__":
