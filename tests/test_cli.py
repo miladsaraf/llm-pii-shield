@@ -63,3 +63,25 @@ def test_unknown_region_is_a_cli_error(monkeypatch):
     with pytest.raises(SystemExit) as error:
         main(["redact", "--region", "XX"])
     assert error.value.code == 2
+
+
+def test_invalid_options_are_rejected_before_reading_input(monkeypatch, tmp_path, capsys):
+    class UnreadableStdin:
+        def read(self):
+            raise AssertionError("stdin must not be read before CLI options are validated")
+
+    monkeypatch.setattr("sys.stdin", UnreadableStdin())
+
+    with pytest.raises(SystemExit) as error:
+        main(["redact", "--kinds", "EMAL"])
+    assert error.value.code == 2
+    assert "Unknown entity kind" in capsys.readouterr().err
+
+    with pytest.raises(SystemExit) as error:
+        main(["check", "--region", "XX"])
+    assert error.value.code == 2
+
+    with pytest.raises(SystemExit) as error:
+        main(["check", str(tmp_path / "missing.txt"), "--region", "XX"])
+    assert error.value.code == 2
+    assert "Unknown region" in capsys.readouterr().err
