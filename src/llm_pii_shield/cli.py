@@ -190,11 +190,6 @@ def main(argv=None) -> int:
             parser.error("--port must be between 1 and 65535")
         _serve(args.port)
         return 0
-    if args.cmd in {"check", "redact"}:
-        try:
-            text = _read_input(args.file)
-        except (OSError, UnicodeError) as exc:
-            parser.exit(1, f"llm-pii-shield: error: {exc}\n")
     def _make_shield():
         try:
             if args.kinds:
@@ -203,14 +198,20 @@ def main(argv=None) -> int:
         except ValueError as exc:
             parser.error(str(exc))
 
+    if args.cmd in {"check", "redact"}:
+        shield = _make_shield()
+        try:
+            text = _read_input(args.file)
+        except (OSError, UnicodeError) as exc:
+            parser.exit(1, f"llm-pii-shield: error: {exc}\n")
+
     if args.cmd == "check":
-        matches = _make_shield().find(text)
+        matches = shield.find(text)
         if matches:
             print(f"Found {len(matches)} sensitive item(s): " + ", ".join(sorted({m.kind for m in matches})), file=sys.stderr)
             return 1
         return 0
     if args.cmd == "redact":
-        shield = _make_shield()
         out, mp = shield.redact(text)
         if args.json:
             print(json.dumps({"redacted": out, "mapping": mp}, indent=2, ensure_ascii=False))
