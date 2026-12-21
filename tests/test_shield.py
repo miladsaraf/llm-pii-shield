@@ -36,7 +36,8 @@ def test_wrap_llm_call():
     seen = []
     @shield_call()
     def fake_llm(prompt):
-        seen.append(prompt); return "Reply to <EMAIL_1>: done"
+        seen.append(prompt)
+        return "Reply to <EMAIL_1>: done"
     assert fake_llm("Write to ayse@example.de") == "Reply to ayse@example.de: done"
     assert "ayse@example.de" not in seen[0]
 
