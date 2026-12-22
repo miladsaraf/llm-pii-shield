@@ -1,9 +1,13 @@
+import http.client
 import io
 import json
+import socket
+import threading
+import time
 
 import pytest
 
-from llm_pii_shield.cli import main
+from llm_pii_shield.cli import _serve, main
 
 
 def test_redact_json_from_stdin(monkeypatch, capsys):
@@ -85,3 +89,115 @@ def test_invalid_options_are_rejected_before_reading_input(monkeypatch, tmp_path
         main(["check", str(tmp_path / "missing.txt"), "--region", "XX"])
     assert error.value.code == 2
     assert "Unknown region" in capsys.readouterr().err
+
+
+@pytest.fixture(scope="module")
+def playground_server():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    threading.Thread(target=_serve, args=(port,), daemon=True).start()
+    deadline = time.time() + 5
+    while time.time() < deadline:
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=0.1):
+                break
+        except OSError:
+            time.sleep(0.02)
+    else:
+        pytest.fail("playground server did not start")
+    return port
+
+
+def _request(port, method, path, *, body=None, headers=None):
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+    try:
+        conn.request(method, path, body=body, headers=headers or {})
+        response = conn.getresponse()
+        return response.status, response.read()
+    finally:
+        conn.close()
+
+
+def test_port_validation_rejects_out_of_range_port():
+    for port in ("0", "-1", "65536"):
+        with pytest.raises(SystemExit) as error:
+            main(["serve", "--port", port])
+        assert error.value.code == 2
+
+
+def test_playground_serves_html_and_redacts_json(playground_server):
+    status, body = _request(playground_server, "GET", "/")
+    assert status == 200 and b"llm-pii-shield" in body
+
+    status, body = _request(
+        playground_server,
+        "POST",
+        "/api/redact",
+        body=json.dumps({"text": "mail anna@firma.de"}),
+        headers={
+            "Content-Type": "application/json",
+            "Origin": f"http://127.0.0.1:{playground_server}",
+        },
+    )
+    assert status == 200
+    data = json.loads(body)
+    assert data["redacted"] == "mail <EMAIL_1>"
+    assert data["mapping"] == {"<EMAIL_1>": "anna@firma.de"}
+
+
+def test_playground_rejects_foreign_host_and_origin(playground_server):
+    status, body = _request(
+        playground_server, "GET", "/", headers={"Host": "evil.example.com"}
+    )
+    assert status == 403 and b"Forbidden host" in body
+
+    status, body = _request(
+        playground_server,
+        "POST",
+        "/api/redact",
+        body="{}",
+        headers={
+            "Content-Type": "application/json",
+            "Origin": "https://evil.example.com",
+        },
+    )
+    assert status == 403 and b"Cross-origin" in body
+
+
+def test_playground_requires_json_content_type(playground_server):
+    status, body = _request(
+        playground_server,
+        "POST",
+        "/api/redact",
+        body="hello",
+        headers={"Content-Type": "text/plain"},
+    )
+    assert status == 415 and b"application/json" in body
+
+
+def test_playground_rejects_malformed_json(playground_server):
+    status, body = _request(
+        playground_server,
+        "POST",
+        "/api/redact",
+        body="{not json",
+        headers={"Content-Type": "application/json"},
+    )
+    assert status == 400 and b"Invalid JSON" in body
+
+
+def test_playground_rejects_oversized_body(playground_server):
+    conn = http.client.HTTPConnection("127.0.0.1", playground_server, timeout=5)
+    try:
+        conn.putrequest("POST", "/api/redact", skip_host=True)
+        conn.putheader("Host", f"127.0.0.1:{playground_server}")
+        conn.putheader("Content-Type", "application/json")
+        conn.putheader("Content-Length", "1000001")
+        conn.endheaders()
+        response = conn.getresponse()
+        body = response.read()
+        status = response.status
+    finally:
+        conn.close()
+    assert status == 413 and b"1 MB" in body
