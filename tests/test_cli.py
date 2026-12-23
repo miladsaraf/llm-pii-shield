@@ -126,6 +126,17 @@ def test_port_validation_rejects_out_of_range_port():
         assert error.value.code == 2
 
 
+def test_serve_reports_bind_failure_without_traceback(capsys):
+    with socket.socket() as busy:
+        busy.bind(("127.0.0.1", 0))
+        busy.listen(1)
+        port = busy.getsockname()[1]
+        assert main(["serve", "--port", str(port)]) == 2
+    err = capsys.readouterr().err
+    assert "error: cannot start server" in err
+    assert "Traceback" not in err
+
+
 def test_playground_serves_html_and_redacts_json(playground_server):
     status, body = _request(playground_server, "GET", "/")
     assert status == 200 and b"llm-pii-shield" in body

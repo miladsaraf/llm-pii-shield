@@ -158,8 +158,9 @@ def _serve(port: int) -> None:
         def log_message(self, *args):
             pass
 
+    server = HTTPServer(("127.0.0.1", port), Handler)
     print(f"llm-pii-shield playground -> http://127.0.0.1:{port}")
-    HTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    server.serve_forever()
 
 
 def main(argv=None) -> int:
@@ -188,7 +189,11 @@ def main(argv=None) -> int:
     if args.cmd == "serve":
         if not 1 <= args.port <= 65535:
             parser.error("--port must be between 1 and 65535")
-        _serve(args.port)
+        try:
+            _serve(args.port)
+        except OSError as exc:
+            print(f"llm-pii-shield: error: cannot start server: {exc}", file=sys.stderr)
+            return 2
         return 0
     def _make_shield():
         try:
