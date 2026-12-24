@@ -183,8 +183,8 @@ def main(argv=None) -> int:
 
     arguments = list(sys.argv[1:] if argv is None else argv)
     commands = {"redact", "check", "serve"}
-    if arguments and arguments[0] not in commands and not arguments[0].startswith("-"):
-        arguments.insert(0, "redact")  # Backward-compatible: llm-pii-shield [file]
+    if arguments and arguments[0] not in commands and arguments[0] not in ("-h", "--help"):
+        arguments.insert(0, "redact")  # Backward-compatible: llm-pii-shield [flags] [file]
     args = parser.parse_args(arguments)
     if args.cmd == "serve":
         if not 1 <= args.port <= 65535:
