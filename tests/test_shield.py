@@ -228,3 +228,13 @@ def test_long_digit_run_redacts_quickly():
     start = time.perf_counter()
     shield.redact("1" * 100_000)
     assert time.perf_counter() - start < 1.0
+
+
+def test_lowercase_and_mixed_case_ibans_are_redacted():
+    shield = Shield()
+    for iban in ("de89 3704 0044 0532 0130 00", "De89 3704 0044 0532 0130 00"):
+        text = f"IBAN {iban} please refund"
+        redacted, mapping = shield.redact(text)
+        assert redacted == "IBAN <IBAN_1> please refund"
+        assert mapping == {"<IBAN_1>": iban}
+        assert shield.restore(redacted, mapping) == text
