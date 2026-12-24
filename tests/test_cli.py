@@ -36,6 +36,18 @@ def test_legacy_file_invocation(monkeypatch, tmp_path, capsys):
     assert capsys.readouterr().out == "mail <EMAIL_1>"
 
 
+def test_legacy_invocation_accepts_flags_before_file(tmp_path, capsys):
+    source = tmp_path / "prompt.txt"
+    source.write_text("mail anna@firma.de", encoding="utf-8")
+    assert main(["--json", str(source)]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "redacted": "mail <EMAIL_1>",
+        "mapping": {"<EMAIL_1>": "anna@firma.de"},
+    }
+    assert main(["--kinds", "EMAIL", "--json", str(source)]) == 0
+    assert json.loads(capsys.readouterr().out)["redacted"] == "mail <EMAIL_1>"
+
+
 def test_unknown_kind_is_a_cli_error(monkeypatch, capsys):
     monkeypatch.setattr("sys.stdin", io.StringIO(""))
     with pytest.raises(SystemExit) as error:
