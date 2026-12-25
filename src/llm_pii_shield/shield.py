@@ -208,7 +208,8 @@ class Shield:
                 for x in obj:
                     _collect(x)
             elif isinstance(obj, dict):
-                for x in obj.values():
+                for k, x in obj.items():
+                    _collect(k)
                     _collect(x)
 
         _collect(data)

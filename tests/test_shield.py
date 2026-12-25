@@ -238,3 +238,18 @@ def test_lowercase_and_mixed_case_ibans_are_redacted():
         assert redacted == "IBAN <IBAN_1> please refund"
         assert mapping == {"<IBAN_1>": iban}
         assert shield.restore(redacted, mapping) == text
+
+
+def test_dict_placeholder_keys_are_reserved():
+    shield = Shield()
+    payload = {
+        "<EMAIL_1>": "anna@firma.de",
+        "nested": {"<EMAIL_2>": ["max@firma.de"]},
+    }
+    redacted, mapping = shield.redact_dict(payload)
+    assert redacted == {
+        "<EMAIL_1>": "<EMAIL_3>",
+        "nested": {"<EMAIL_2>": ["<EMAIL_4>"]},
+    }
+    assert mapping == {"<EMAIL_3>": "anna@firma.de", "<EMAIL_4>": "max@firma.de"}
+    assert Shield.restore_dict(redacted, mapping) == payload
