@@ -91,6 +91,7 @@ The playground only answers requests addressed to localhost and caps request bod
 ## Limits
 
 - Finds **structured identifiers and secrets**. It does not find free-text names or street addresses; plug in your own detector with `Shield(extra=...)`.
+- It does not repair OCR damage, generalize quasi-identifiers or provide k-anonymity. The separate fixtures in [`docs/evaluation-coverage.md`](docs/evaluation-coverage.md) show what is covered and where known gaps remain.
 - Regex plus checksum detection has false positives and false negatives. Test it on your own data before relying on it.
 - Restoration mappings contain the original sensitive values. Keep them in memory or protect them like the source data; never send them to the model or write them to ordinary logs.
 - Restore only the response associated with the redacted prompt. If a response invents a known placeholder, restoration inserts that placeholder's original value; restored text is not proof of authorization or intent.
