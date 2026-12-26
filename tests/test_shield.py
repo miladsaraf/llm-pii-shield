@@ -240,6 +240,16 @@ def test_lowercase_and_mixed_case_ibans_are_redacted():
         assert shield.restore(redacted, mapping) == text
 
 
+def test_hyphenated_iban_redacts_as_single_iban_without_phone_match():
+    shield = Shield()
+    iban = "DE89-3704-0044-0532-0130-00"
+    text = f"IBAN {iban} on file."
+    redacted, mapping = shield.redact(text)
+    assert redacted == "IBAN <IBAN_1> on file."
+    assert mapping == {"<IBAN_1>": iban}
+    assert shield.restore(redacted, mapping) == text
+
+
 def test_dict_placeholder_keys_are_reserved():
     shield = Shield()
     payload = {
