@@ -176,6 +176,24 @@ def test_unterminated_private_key_redacts_to_end_of_input():
     assert Shield.restore(redacted, mapping) == text
 
 
+def test_pgp_private_key_block_is_redacted_as_one_secret():
+    text = (
+        "-----BEGIN PGP PRIVATE KEY BLOCK-----\n"
+        "Version: GnuPG v2\n\n"
+        "lQOYBGfakekeymaterial\n"
+        "-----END PGP PRIVATE KEY BLOCK-----\n"
+        "signed-off"
+    )
+    redacted, mapping = Shield().redact(text)
+    assert redacted == "<PRIVATE_KEY_1>\nsigned-off"
+    assert "lQOY" not in redacted and "BEGIN PGP" not in redacted
+    assert Shield.restore(redacted, mapping) == text
+
+    truncated, truncated_map = Shield().redact("-----BEGIN PGP PRIVATE KEY BLOCK-----\nlQOYfake")
+    assert truncated == "<PRIVATE_KEY_1>"
+    assert Shield.restore(truncated, truncated_map) == "-----BEGIN PGP PRIVATE KEY BLOCK-----\nlQOYfake"
+
+
 def test_list_kinds_and_regions():
     assert "PL_PESEL" in Shield.list_kinds() and "JWT" in Shield.list_kinds()
     assert set(Shield.list_regions()) == {"DE", "EU", "NA", "TR", "ALL"}
