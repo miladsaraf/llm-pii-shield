@@ -25,7 +25,7 @@ class Match:
     text: str
 
 
-_VERSION_CONTEXT = re.compile(r"(?:\bv|version|ver\.?|release|build|rev\.?)\s*$", re.I)
+_VERSION_CONTEXT = re.compile(r"(?:\bv|version|ver\.?|release|build|rev\.?)\s*[:=]?\s*$", re.I)
 _PLACEHOLDER = re.compile(r"<[A-Z][A-Z0-9_]*_\d+>")
 
 # Order determines overlap priority (earlier wins)

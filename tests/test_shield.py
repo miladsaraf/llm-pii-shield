@@ -142,6 +142,12 @@ def test_version_numbers_are_not_ip_addresses():
     sh = Shield()
     assert sh.redact("Upgrade to version 1.2.3.4 or v2.0.1.9")[0] == "Upgrade to version 1.2.3.4 or v2.0.1.9"
     assert "<IP_1>" in sh.redact("Server at 10.0.0.12 is down")[0]
+    for text in (
+        "Upgrade to version: 1.2.3.4",
+        "build=1.2.3.4",
+        "release: 2.0.1.9",
+    ):
+        assert sh.redact(text) == (text, {})
 
 
 def test_dict_payload_respects_existing_placeholders():
