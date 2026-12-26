@@ -34,7 +34,7 @@ _PATTERNS: List[Tuple[str, "re.Pattern[str]", Optional[Callable[[str], bool]]]] 
     ("JWT", re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\b"), None),
     ("PRIVATE_KEY", re.compile(r"-----BEGIN ([A-Z0-9 ]*PRIVATE KEY)-----.*?(?:-----END \1-----|\Z)", re.DOTALL), None),
     ("EMAIL", re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), None),
-    ("IBAN", re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?\b", re.I), iban_ok),
+    ("IBAN", re.compile(r"\b[A-Z]{2}\d{2}(?:[- ]?[A-Z0-9]{4}){2,7}(?:[- ]?[A-Z0-9]{1,4})?\b", re.I), iban_ok),
     ("EU_VAT", re.compile(r"\b(?:DE\d{9}|ATU\d{8}|NL\d{9}B\d{2}|FR[A-HJ-NP-Z0-9]{2}\d{9})\b"), None),
     ("DE_STEUER_ID", re.compile(r"(?<!\d)\d{2}[ -]?\d{3}[ -]?\d{3}[ -]?\d{3}(?!\d)"), de_steuer_id_ok),
     ("TR_ID", re.compile(r"(?<!\d)\d{11}(?!\d)"), tr_id_ok),

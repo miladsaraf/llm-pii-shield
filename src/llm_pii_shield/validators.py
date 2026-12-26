@@ -19,7 +19,7 @@ def luhn(digits: str) -> bool:
 
 
 def iban_ok(raw: str) -> bool:
-    s = raw.replace(" ", "").upper()
+    s = raw.replace(" ", "").replace("-", "").upper()
     if not (15 <= len(s) <= 34) or not s[:2].isalpha() or not s[2:4].isdigit() or not s.isascii():
         return False
     moved = s[4:] + s[:4]
