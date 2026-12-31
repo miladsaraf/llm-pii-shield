@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banner.jpg" alt="llm-pii-shield by Datanito — zero-dependency PII & secret redaction" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/llm-pii-shield/main/assets/banner.jpg" alt="llm-pii-shield by Datanito — zero-dependency PII & secret redaction" width="100%"></p>
 
 <p align="center">
   <a href="https://github.com/miladsaraf/llm-pii-shield/actions/workflows/ci.yml"><img src="https://github.com/miladsaraf/llm-pii-shield/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/stack-Datanito%20AI%20Guardrails-111827?style=flat-square" alt="Datanito AI Guardrails">
 </p>
 
-<p align="center"><a href="README.md">English</a> | <a href="README.de.md">Deutsch</a></p>
+<p align="center"><a href="https://github.com/miladsaraf/llm-pii-shield/blob/main/README.md">English</a> | <a href="https://github.com/miladsaraf/llm-pii-shield/blob/main/README.de.md">Deutsch</a></p>
 
 <p align="center"><b>Zero-dependency PII &amp; secret firewall for LLM prompts. Redact before the text leaves your server, restore the real values afterwards. Built for EU GDPR/DSGVO, US (CCPA/HIPAA), and global enterprise privacy requirements.</b></p>
 
@@ -18,7 +18,7 @@
 
 Customer IBANs, tax IDs, emails and API keys should not be sent raw to an external model provider. Heavy NER stacks need hundreds of MB of models and still miss checksums. `llm-pii-shield` is a deterministic layer: regexes plus checksum validation, no model, no network, no dependencies. Typical prompts are processed in well under a millisecond (about 0.04 ms for a short string and about 0.8 ms for a 12,000-character text on a 2 vCPU container; measure on your own hardware).
 
-<p align="center"><img src="docs/llm-pii-shield.gif" alt="Terminal demo with real output — dark themed, monospace font, results shown in terminal style" width="760"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/llm-pii-shield/main/docs/llm-pii-shield.gif" alt="Terminal demo with real output — dark themed, monospace font, results shown in terminal style" width="760"></p>
 
 ```text
 Raw:       "Refund EUR 240 to DE89 3704 0044 0532 0130 00, Steuer-ID 86095742719, mail anna@firma.de"
@@ -94,7 +94,7 @@ Or try the hosted browser playground — everything runs client-side, nothing le
 ## Limits
 
 - Finds **structured identifiers and secrets**. It does not find free-text names or street addresses; plug in your own detector with `Shield(extra=...)`.
-- It does not repair OCR damage, generalize quasi-identifiers or provide k-anonymity. The separate fixtures in [`docs/evaluation-coverage.md`](docs/evaluation-coverage.md) show what is covered and where known gaps remain.
+- It does not repair OCR damage, generalize quasi-identifiers or provide k-anonymity. The separate fixtures in [`docs/evaluation-coverage.md`](https://github.com/miladsaraf/llm-pii-shield/blob/main/docs/evaluation-coverage.md) show what is covered and where known gaps remain.
 - Regex plus checksum detection has false positives and false negatives. Test it on your own data before relying on it.
 - Restoration mappings contain the original sensitive values. Keep them in memory or protect them like the source data; never send them to the model or write them to ordinary logs.
 - Restore only the response associated with the redacted prompt. If a response invents a known placeholder, restoration inserts that placeholder's original value; restored text is not proof of authorization or intent.
@@ -102,7 +102,7 @@ Or try the hosted browser playground — everything runs client-side, nothing le
 
 ## Part of Datanito
 
-<p align="center"><img src="assets/flow.svg" alt="Datanito AI Guardrails" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/llm-pii-shield/main/assets/flow.svg" alt="Datanito AI Guardrails" width="100%"></p>
 
 | Layer | Repository | What it does |
 | :-- | :-- | :-- |
@@ -115,5 +115,5 @@ Or try the hosted browser playground — everything runs client-side, nothing le
 
 ## License
 
-MIT. Copyright (c) 2026 [Milad Saraf](https://miladsaraf.com), [Datanito](https://datanito.com). See [LICENSE](LICENSE).
-Questions and security reports: info@miladsaraf.com (see [SECURITY.md](SECURITY.md)).
+MIT. Copyright (c) 2026 [Milad Saraf](https://miladsaraf.com), [Datanito](https://datanito.com). See [LICENSE](https://github.com/miladsaraf/llm-pii-shield/blob/main/LICENSE).
+Questions and security reports: info@miladsaraf.com (see [SECURITY.md](https://github.com/miladsaraf/llm-pii-shield/blob/main/SECURITY.md)).

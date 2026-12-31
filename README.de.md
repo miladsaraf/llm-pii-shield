@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banner.jpg" alt="llm-pii-shield von Datanito — PII- und Secret-Schwärzung ganz ohne Abhängigkeiten" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/llm-pii-shield/main/assets/banner.jpg" alt="llm-pii-shield von Datanito — PII- und Secret-Schwärzung ganz ohne Abhängigkeiten" width="100%"></p>
 
 <p align="center">
   <a href="https://github.com/miladsaraf/llm-pii-shield/actions/workflows/ci.yml"><img src="https://github.com/miladsaraf/llm-pii-shield/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/stack-Datanito%20AI%20Guardrails-111827?style=flat-square" alt="Datanito AI Guardrails">
 </p>
 
-<p align="center"><a href="README.md">English</a> | <a href="README.de.md">Deutsch</a></p>
+<p align="center"><a href="https://github.com/miladsaraf/llm-pii-shield/blob/main/README.md">English</a> | <a href="https://github.com/miladsaraf/llm-pii-shield/blob/main/README.de.md">Deutsch</a></p>
 
 <p align="center"><b>PII- und Secret-Firewall für LLM-Prompts — ganz ohne Abhängigkeiten. Schwärzen, bevor der Text Ihren Server verlässt, und die Originalwerte danach wiederherstellen. Gebaut für EU-DSGVO/GDPR, US (CCPA/HIPAA) und globale Enterprise-Datenschutzanforderungen.</b></p>
 
@@ -17,7 +17,7 @@
 
 IBANs, Steuer-IDs, E-Mails und API-Keys von Kunden sollten nicht im Rohformat an einen externen Modellanbieter gesendet werden. Schwere NER-Stacks benötigen hunderte Megabyte an Modellen und übersehen trotzdem Prüfziffern. `llm-pii-shield` ist eine deterministische Schicht: Reguläre Ausdrücke plus Prüfziffernvalidierung, kein Modell, kein Netzwerk, keine Abhängigkeiten. Typische Prompts werden deutlich unter einer Millisekunde verarbeitet (etwa 0,04 ms für eine kurze Zeichenkette und etwa 0,8 ms für einen Text mit 12.000 Zeichen auf einem Container mit 2 vCPUs; messen Sie auf Ihrer eigenen Hardware).
 
-<p align="center"><img src="assets/demo.svg" alt="Terminal-Demo mit echter Ausgabe" width="760"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/llm-pii-shield/main/assets/demo.svg" alt="Terminal-Demo mit echter Ausgabe" width="760"></p>
 
 ```text
 Raw:       "Refund EUR 240 to DE89 3704 0044 0532 0130 00, Steuer-ID 86095742719, mail anna@firma.de"
@@ -98,7 +98,7 @@ Der Playground antwortet ausschließlich auf Anfragen an Localhost und begrenzt 
 
 ## Teil von Datanito
 
-<p align="center"><img src="assets/flow.svg" alt="Datanito AI Guardrails" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/llm-pii-shield/main/assets/flow.svg" alt="Datanito AI Guardrails" width="100%"></p>
 
 | Schicht | Repository | Was es tut |
 | :-- | :-- | :-- |
@@ -111,5 +111,5 @@ Der Playground antwortet ausschließlich auf Anfragen an Localhost und begrenzt 
 
 ## Lizenz
 
-MIT. Copyright (c) 2026 [Milad Saraf](https://miladsaraf.com), [Datanito](https://datanito.com). Siehe [LICENSE](LICENSE).
-Fragen und Sicherheitsmeldungen: info@miladsaraf.com (siehe [SECURITY.md](SECURITY.md)).
+MIT. Copyright (c) 2026 [Milad Saraf](https://miladsaraf.com), [Datanito](https://datanito.com). Siehe [LICENSE](https://github.com/miladsaraf/llm-pii-shield/blob/main/LICENSE).
+Fragen und Sicherheitsmeldungen: info@miladsaraf.com (siehe [SECURITY.md](https://github.com/miladsaraf/llm-pii-shield/blob/main/SECURITY.md)).
