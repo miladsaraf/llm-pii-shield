@@ -327,3 +327,61 @@ def test_iban_requires_the_registered_country_length():
     assert iban_ok("NL91 ABNA 0417 1643 00")
     assert not iban_ok("NL91 ABNA 0417 1643 0")        # NL is 18 characters
     assert not iban_ok("ZZ91 3704 0044 0532 0130 00")   # country not in the IBAN registry
+
+
+def test_iban_edge_case_valid_incorrect_country_lengths():
+    """Test IBAN validation with country-specific length requirements from SWIFT registry."""
+    # Valid country lengths
+    assert iban_ok("NO9386011117947")          # Norway - 15 chars (shortest valid)
+    assert iban_ok("BE68539007547034")        # Belgium - 16 chars
+    assert iban_ok("CH4431999123000889012")    # Switzerland - 21 chars
+    
+    # Invalid: too short for country
+    assert not iban_ok("NO938601111794")       # Norway requires 15
+    assert not iban_ok("BE6853900754703")      # Belgium requires 16
+    
+    # Invalid: too long for country
+    assert not iban_ok("NO93860111179474")    # Norway requires 15
+    assert not iban_ok("BE685390075470341")   # Belgium requires 16
+
+
+def test_iban_edge_case_checksum_failures():
+    """Test IBAN validation rejects invalid checksums even with correct length."""
+    # Correct length but wrong checksum
+    assert not iban_ok("DE89370400440532013001")  # Wrong checksum digit
+    assert not iban_ok("NL91ABNA0417164301")       # Wrong checksum
+    assert not iban_ok("GB29NWBK60161331926820")   # Wrong checksum
+
+
+def test_iban_edge_case_adjacent_numbers_does_not_false_positive():
+    """Test IBAN regex does not incorrectly match adjacent numbers as IBAN."""
+    shield = Shield()
+    
+    # IBAN followed by a number - should not swallowed the number
+    text = "IBAN DE89 3704 0044 0532 0130 00 12345"
+    redacted, mapping = shield.redact(text)
+    # The number 12345 should not be part of the IBAN
+    assert "12345" in redacted or "<IBAN_1>" in redacted
+    # Verify the IBAN was redacted correctly
+    iban_values = list(mapping.values())
+    assert "DE89 3704 0044 0532 0130 00" in iban_values or "DE89370400440532013000" in iban_values
+    
+    # Long number string should not match as IBAN
+    text2 = "version 1.2.3.4.5.6.7.8.9.10"
+    redacted2, mapping2 = shield.redact(text2)
+    assert "<IBAN_" not in redacted2
+
+
+def test_iban_lowercase_country_code_accepted():
+    """Lowercase and mixed-case IBANs should be detected and validated."""
+    shield = Shield()
+    cases = [
+        "de89370400440532013000",
+        "De89370400440532013000",
+        "dE89370400440532013000",
+    ]
+    for case in cases:
+        redacted, mapping = shield.redact(f"IBAN {case} please")
+        assert "<IBAN_1>" in redacted, f"Failed for {case}"
+        # Check that the IBAN is in the mapping (preserving original case)
+        assert any(case in v for v in mapping.values())
