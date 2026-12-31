@@ -18,7 +18,7 @@
 
 Customer IBANs, tax IDs, emails and API keys should not be sent raw to an external model provider. Heavy NER stacks need hundreds of MB of models and still miss checksums. `llm-pii-shield` is a deterministic layer: regexes plus checksum validation, no model, no network, no dependencies. Typical prompts are processed in well under a millisecond (about 0.04 ms for a short string and about 0.8 ms for a 12,000-character text on a 2 vCPU container; measure on your own hardware).
 
-<p align="center"><img src="assets/demo.svg" alt="Terminal demo with real output" width="760"></p>
+<p align="center"><img src="docs/llm-pii-shield.gif" alt="Terminal demo with real output — dark themed, monospace font, results shown in terminal style" width="760"></p>
 
 ```text
 Raw:       "Refund EUR 240 to DE89 3704 0044 0532 0130 00, Steuer-ID 86095742719, mail anna@firma.de"
