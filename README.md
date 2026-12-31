@@ -2,8 +2,8 @@
 
 <p align="center">
   <a href="https://github.com/miladsaraf/llm-pii-shield/actions/workflows/ci.yml"><img src="https://github.com/miladsaraf/llm-pii-shield/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
+  <a href="https://pypi.org/project/llm-pii-shield/"><img src="https://badge.fury.io/py/llm-pii-shield.svg" alt="PyPI version"></a>
   <a href="https://huggingface.co/spaces/datanito/pii-shield-playground"><img src="https://img.shields.io/badge/playground-live-ff9d00?style=flat-square" alt="Live playground"></a>
-  <img src="https://img.shields.io/badge/version-0.6.0-2563eb?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/python-3.9%2B-3776ab?style=flat-square" alt="Python">
   <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT">
   <img src="https://img.shields.io/badge/runtime%20dependencies-zero-brightgreen?style=flat-square" alt="Zero runtime dependencies">
@@ -47,7 +47,7 @@ Version strings such as `v10.2.3.4` are not treated as IP addresses, and placeho
 ## Install
 
 ```bash
-pip install git+https://github.com/miladsaraf/llm-pii-shield.git
+pip install llm-pii-shield
 ```
 
 ## Quickstart
