@@ -287,3 +287,43 @@ def test_dict_placeholder_keys_are_reserved():
     }
     assert mapping == {"<EMAIL_3>": "anna@firma.de", "<EMAIL_4>": "max@firma.de"}
     assert Shield.restore_dict(redacted, mapping) == payload
+
+
+def test_ibans_from_every_supported_country_are_redacted():
+    shield = Shield()
+    ibans = [
+        "NL91 ABNA 0417 1643 00",
+        "GB29 NWBK 6016 1331 9268 19",
+        "FR76 3000 6000 0112 3456 7890 189",
+        "AT61 1904 3002 3457 3201",
+        "ES91 2100 0418 4502 0005 1332",
+        "IT60 X054 2811 1010 0000 0123 456",
+        "BE68 5390 0754 7034",
+        "CH93 0076 2011 6238 5295 7",
+        "PL61 1090 1014 0000 0712 1981 2874",
+        "SE45 5000 0000 0583 9825 7466",
+        "NO93 8601 1117 947",
+        "PT50 0002 0123 1234 5678 9015 4",
+        "TR33 0006 1005 1978 6457 8413 26",
+        "IE29 AIBK 9311 5212 3456 78",
+        "LU28 0019 4006 4475 0000",
+    ]
+    for iban in ibans:
+        text = f"Refund to {iban} please."
+        redacted, mapping = shield.redact(text)
+        assert redacted == "Refund to <IBAN_1> please.", iban
+        assert mapping == {"<IBAN_1>": iban}
+
+
+def test_lowercase_and_hyphenated_non_german_ibans_are_redacted():
+    shield = Shield()
+    for iban in ("nl91 abna 0417 1643 00", "Gb29-NWBK-6016-1331-9268-19", "fr7630006000011234567890189"):
+        redacted, mapping = shield.redact(f"IBAN {iban} on file.")
+        assert redacted == "IBAN <IBAN_1> on file.", iban
+        assert mapping == {"<IBAN_1>": iban}
+
+
+def test_iban_requires_the_registered_country_length():
+    assert iban_ok("NL91 ABNA 0417 1643 00")
+    assert not iban_ok("NL91 ABNA 0417 1643 0")        # NL is 18 characters
+    assert not iban_ok("ZZ91 3704 0044 0532 0130 00")   # country not in the IBAN registry

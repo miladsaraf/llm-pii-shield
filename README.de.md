@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/miladsaraf/llm-pii-shield/actions/workflows/ci.yml"><img src="https://github.com/miladsaraf/llm-pii-shield/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
-  <img src="https://img.shields.io/badge/version-0.5.0-2563eb?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-0.6.0-2563eb?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/python-3.9%2B-3776ab?style=flat-square" alt="Python">
   <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT">
   <img src="https://img.shields.io/badge/runtime%20dependencies-zero-brightgreen?style=flat-square" alt="Zero runtime dependencies">

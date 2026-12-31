@@ -65,6 +65,23 @@ _REGION_KINDS = {
 _ZERO_WIDTH = frozenset("\u200b\u200c\u200d\ufeff\u2060\u00ad")
 
 
+def _trim_to_valid_iban(raw: str) -> Optional[str]:
+    """Longest prefix of an IBAN regex match that passes `iban_ok`.
+
+    The IBAN regex ends with an optional 1-4 character block, so a following
+    short word ("please", "today", "now") can be swallowed by the greedy match
+    (e.g. "AT61 1904 3002 3457 3201 please"). The match then fails validation
+    and the IBAN would silently not be redacted. Trimming from the right keeps
+    the longest prefix that is a real, checksum-valid IBAN.
+    """
+    candidate = raw.rstrip()
+    while candidate:
+        if iban_ok(candidate):
+            return candidate
+        candidate = candidate[:-1].rstrip()
+    return None
+
+
 def _normalize_for_matching(text: str) -> Tuple[str, Optional[List[int]]]:
     """Return a match-friendly copy of `text` plus an index map into the original.
 
@@ -128,15 +145,22 @@ class Shield:
             if kind not in self.kinds:
                 continue
             for m in rx.finditer(clean):
-                if check is not None and not check(m.group()):
-                    continue
+                value, value_end = m.group(), m.end()
+                if check is not None and not check(value):
+                    if kind == "IBAN":
+                        trimmed = _trim_to_valid_iban(value)
+                        if trimmed is None:
+                            continue
+                        value, value_end = trimmed, m.start() + len(trimmed)
+                    else:
+                        continue
                 if kind == "IP" and _VERSION_CONTEXT.search(clean[max(0, m.start() - 12):m.start()]):
                     continue  # "version 1.2.3.4" is a version number, not an address
                 if index_map is None:
-                    found.append(Match(kind, m.start(), m.end(), m.group()))
+                    found.append(Match(kind, m.start(), value_end, value))
                 else:
                     start = index_map[m.start()]
-                    end = index_map[m.end() - 1] + 1
+                    end = index_map[value_end - 1] + 1
                     found.append(Match(kind, start, end, text[start:end]))
         if self.extra:
             found.extend(self.extra(text))

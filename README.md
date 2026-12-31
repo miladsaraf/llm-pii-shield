@@ -2,7 +2,8 @@
 
 <p align="center">
   <a href="https://github.com/miladsaraf/llm-pii-shield/actions/workflows/ci.yml"><img src="https://github.com/miladsaraf/llm-pii-shield/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
-  <img src="https://img.shields.io/badge/version-0.5.0-2563eb?style=flat-square" alt="version">
+  <a href="https://huggingface.co/spaces/datanito/pii-shield-playground"><img src="https://img.shields.io/badge/playground-live-ff9d00?style=flat-square" alt="Live playground"></a>
+  <img src="https://img.shields.io/badge/version-0.6.0-2563eb?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/python-3.9%2B-3776ab?style=flat-square" alt="Python">
   <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT">
   <img src="https://img.shields.io/badge/runtime%20dependencies-zero-brightgreen?style=flat-square" alt="Zero runtime dependencies">
@@ -29,7 +30,7 @@ Restored:  the model's reply, with the real values put back locally
 
 | Scope | Entity | Validation |
 | :-- | :-- | :-- |
-| EU / Germany | `IBAN` | ISO 13616 mod-97 |
+| Europe / global | `IBAN` (80+ countries) | ISO 13616 mod-97 + SWIFT registry length per country |
 | Germany | `DE_STEUER_ID` | 11-digit check (ISO 7064 mod 11,10) |
 | Germany / EU | `EU_VAT`, `DE_MOBILE` | VAT formats (DE, AT, FR, NL), 015x/016x/017x |
 | Poland | `PL_PESEL` | 11-digit PESEL weighted mod-10 checksum |
@@ -86,7 +87,9 @@ llm-pii-shield check prompt.txt                          # exit 1 if PII or keys
 llm-pii-shield serve --port 8766                         # local browser playground
 ```
 
-The playground only answers requests addressed to localhost and caps request bodies at 1 MB.
+The local playground only answers requests addressed to localhost and caps request bodies at 1 MB.
+
+Or try the hosted browser playground — everything runs client-side, nothing leaves your browser: [datanito/pii-shield-playground](https://huggingface.co/spaces/datanito/pii-shield-playground) (all Datanito playgrounds: [datanito/playgrounds](https://huggingface.co/spaces/datanito/playgrounds)).
 
 ## Limits
 

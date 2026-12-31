@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llm-pii-shield"
-version = "0.5.0"
+version = "0.6.0"
 description = "Local, zero-dependency privacy firewall for LLMs covering the EU (IBAN, VAT, Steuer-ID, PESEL, NIR, DNI), US (SSN), Canada (SIN), Turkey (TC Kimlik), cards, and API keys."
 readme = "README.md"
 license = {text = "MIT"}
